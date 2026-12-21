@@ -138,7 +138,7 @@
     gap: globals.$spacing-unit;
     max-width: calc(100% - globals.$spacing-unit * 4);
     padding: calc(globals.$spacing-unit / 2) calc(globals.$spacing-unit * 1.5);
-    background-color: rgba(globals.$background-color, 0.66);
+    background-color: color-mix(in srgb, globals.$background-color 66%, transparent);
     backdrop-filter: blur(12px);
     border: solid 1px globals.$border-color;
     border-radius: 999px;

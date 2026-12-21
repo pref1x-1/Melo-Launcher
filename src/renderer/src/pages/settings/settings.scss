@@ -2,7 +2,7 @@
 
 .settings {
   &__container {
-    padding: 24px;
+    padding: var(--melo-gutter);
     width: 100%;
     height: 100%;
     min-height: 0;
@@ -14,8 +14,7 @@
     width: 100%;
     height: 100%;
     border: solid 1px globals.$border-color;
-    box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.7);
-    border-radius: 8px;
+    border-radius: var(--melo-radius-panel);
     display: flex;
     overflow: hidden;
   }
@@ -28,7 +27,7 @@
     flex-direction: column;
     gap: globals.$spacing-unit;
     padding: calc(globals.$spacing-unit * 2);
-    border-right: 1px solid globals.$border-color;
+    border-inline-end: 1px solid globals.$border-color;
     background: globals.$dark-background-color;
     overflow-y: auto;
     flex-shrink: 0;
@@ -42,7 +41,7 @@
     border: 0;
     background: transparent;
     color: globals.$muted-color;
-    text-align: left;
+    text-align: start;
     padding: globals.$spacing-unit calc(globals.$spacing-unit * 1.5);
     border-radius: 4px;
     cursor: pointer;
@@ -54,12 +53,12 @@
       background-color 0.1s ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.15);
+      background: var(--melo-elevated);
     }
 
     &--active {
-      background: rgba(255, 255, 255, 0.1);
-      color: globals.$muted-color;
+      background: var(--melo-elevated);
+      color: var(--melo-accent-text);
     }
 
     &-icon {

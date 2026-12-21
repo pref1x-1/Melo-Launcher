@@ -19,7 +19,7 @@ import {
 import { AchievementNotificationItem } from "@renderer/components/achievements/notification/achievement-notification";
 import { levelDBService } from "@renderer/services/leveldb.service";
 import { logger } from "@renderer/logger";
-import HydraIconUrl from "@renderer/assets/icons/hydra.svg?url";
+import MeloIconUrl from "@renderer/assets/melo-mark.svg?url";
 import app from "../../../app.scss?inline";
 import styles from "../../../components/achievements/notification/achievement-notification.scss?inline";
 import root from "react-shadow";
@@ -162,10 +162,10 @@ export function AchievementNotification() {
 
         const resolveIcon = () => {
           if (nextRequest.type === "screenshot") return Promise.resolve("");
-          if (nextRequest.type === "combined") {
-            return Promise.resolve(HydraIconUrl);
+          if (nextRequest.type === "combined" || !nextRequest.achievement.iconUrl) {
+            return Promise.resolve(MeloIconUrl);
           }
-          return resolveImageUrl(nextRequest.achievement.iconUrl, HydraIconUrl);
+          return resolveImageUrl(nextRequest.achievement.iconUrl, MeloIconUrl);
         };
 
         void resolveIcon()
@@ -332,7 +332,7 @@ export function AchievementNotification() {
   }, [clearAnimationTimers]);
 
   return (
-    <root.div>
+    <root.div className="melo-notification-window">
       <style type="text/css">
         {app} {styles}
       </style>

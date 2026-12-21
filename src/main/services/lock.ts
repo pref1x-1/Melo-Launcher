@@ -1,11 +1,14 @@
 import path from "node:path";
 import fs from "node:fs";
+import { app } from "electron";
 import { SystemPath } from "./system-path";
 import { logger } from "./logger";
 
 export class Lock {
   private static lockFilePath = path.join(
-    SystemPath.getPath("temp"),
+    app.commandLine.hasSwitch("melo-profile")
+      ? SystemPath.getPath("userData")
+      : SystemPath.getPath("temp"),
     "hydra-launcher.lock"
   );
 

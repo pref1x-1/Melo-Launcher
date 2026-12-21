@@ -398,7 +398,7 @@ export const generateAchievementCustomNotificationTest = (
       ns: "notifications",
       lng: language ?? "en",
     }),
-    iconUrl: "https://cdn.losbroxas.org/favicon.svg",
+    iconUrl: "",
     points: 2440,
     isHidden: options.isHidden ?? false,
     isRare: options.isRare ?? false,

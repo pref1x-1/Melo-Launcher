@@ -1,17 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { SyncIcon } from "@primer/octicons-react";
-import { Link } from "../link/link";
 import "./auto-update-header.scss";
 import type { AppUpdaterEvent } from "@types";
-
-export const releasesPageUrl =
-  "https://github.com/hydralauncher/hydra/releases/latest";
 
 export function AutoUpdateSubHeader() {
   const [isReadyToInstall, setIsReadyToInstall] = useState(false);
   const [newVersion, setNewVersion] = useState<string | null>(null);
-  const [isAutoInstallAvailable, setIsAutoInstallAvailable] = useState(false);
 
   const { t } = useTranslation("header");
 
@@ -32,9 +27,7 @@ export function AutoUpdateSubHeader() {
       }
     );
 
-    window.electron.checkForUpdates().then((isAutoInstallAvailable) => {
-      setIsAutoInstallAvailable(isAutoInstallAvailable);
-    });
+    void window.electron.checkForUpdates().catch(() => {});
 
     return () => {
       unsubscribe();
@@ -42,23 +35,6 @@ export function AutoUpdateSubHeader() {
   }, []);
 
   if (!newVersion) return null;
-
-  if (!isAutoInstallAvailable) {
-    return (
-      <header className="auto-update-sub-header">
-        <Link
-          to={releasesPageUrl}
-          className="auto-update-sub-header__new-version-link"
-        >
-          <SyncIcon
-            className="auto-update-sub-header__new-version-icon"
-            size={12}
-          />
-          {t("version_available_download", { version: newVersion })}
-        </Link>
-      </header>
-    );
-  }
 
   if (isReadyToInstall) {
     return (

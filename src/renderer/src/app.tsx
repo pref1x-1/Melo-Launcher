@@ -114,11 +114,7 @@ export function App() {
 
   const toast = useAppSelector((state) => state.toast);
 
-  const [version, setVersion] = useState("");
 
-  useEffect(() => {
-    window.electron.getVersion().then(setVersion);
-  }, []);
 
   const { showSuccessToast, showErrorToast, showWarningToast } = useToast();
   useMissingScreenshotsToast();
@@ -780,7 +776,6 @@ export function App() {
     <>
       <AppTitleBar
         hasActiveSubscription={hasActiveSubscription}
-        version={version}
         isWindowMaximized={isWindowMaximized}
       />
 

@@ -1,14 +1,9 @@
-@import "@fontsource/space-grotesk/300.css";
-@import "@fontsource/space-grotesk/400.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/600.css";
-@import "@fontsource/space-grotesk/700.css";
-
 :root {
-  --font-space-grotesk: "Space Grotesk";
-  --primary: rgba(255, 255, 255, 1);
-  --secondary: rgba(20, 20, 20, 1);
-  --tertiary: rgba(185, 2, 2, 1);
+  --text-primary: var(--melo-text);
+  --font-space-grotesk: var(--melo-font);
+  --primary: var(--melo-text);
+  --secondary: var(--melo-surface);
+  --tertiary: light-dark(#a82342, #902a47);
   --success: rgba(138, 235, 19, 1);
   --alert: rgba(243, 198, 17, 1);
   --error: rgba(225, 29, 72, 1);
@@ -18,17 +13,17 @@
   --sucess-background: rgba(138, 235, 19, 0.05);
   --alert-background: rgba(243, 198, 17, 0.05);
   --error-background: rgba(225, 29, 72, 0.05);
-  --background: rgba(8, 8, 8, 1);
-  --surface: rgba(14, 14, 14, 1);
-  --text: rgba(206, 206, 206, 1);
-  --text-secondary: rgba(131, 131, 131, 1);
+  --background: var(--melo-background);
+  --surface: var(--melo-surface);
+  --text: var(--melo-text);
+  --text-secondary: var(--melo-secondary);
   --text-error: rgba(225, 29, 72, 1);
-  --border: rgba(8, 8, 8, 0.1);
-  --secondary-border: rgba(255, 255, 255, 0.1);
+  --border: var(--melo-border);
+  --secondary-border: var(--melo-border);
   --tertiary-border: rgba(185, 2, 2, 0.1);
   --error-border: rgba(225, 29, 72, 0.1);
-  --primary-hover: rgba(255, 255, 255, 0.8);
-  --secondary-hover: rgba(255, 255, 255, 0.15);
+  --primary-hover: var(--melo-accent-text);
+  --secondary-hover: var(--melo-elevated);
   --tertiary-hover: rgba(185, 2, 2, 0.5);
   --error-hover: rgba(225, 29, 72, 0.2);
   --spacing-unit: 0.25rem;
@@ -90,7 +85,9 @@ body {
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  font-family: var(--font-space-grotesk), sans-serif;
+  font-family: var(--melo-font);
+  color: var(--melo-text);
+  background-color: var(--melo-background);
 }
 
 #big-picture,
@@ -171,4 +168,10 @@ li {
 [data-bp-input-mode="mouse"] [data-focused="true"] {
   outline: none !important;
   box-shadow: none !important;
+}
+
+#big-picture [data-focus-visible="true"]:focus,
+#big-picture button:focus-visible {
+  outline: 2px solid var(--melo-accent-text);
+  outline-offset: -2px;
 }

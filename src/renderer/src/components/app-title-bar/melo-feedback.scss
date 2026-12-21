@@ -1,0 +1,110 @@
+.melo-feedback {
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  margin: auto;
+  padding: var(--melo-space-3);
+  border: 1px solid var(--melo-border);
+  border-radius: var(--melo-radius-panel);
+  background: var(--melo-surface);
+  color: var(--melo-text);
+  box-shadow: 0 16px 40px #0005;
+  overflow-y: auto;
+
+  &::backdrop {
+    background: #090912a8;
+  }
+  header,
+  footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--melo-space-2);
+  }
+  header p {
+    color: var(--melo-secondary);
+    margin-block: 6px 16px;
+  }
+  h2,
+  p,
+  fieldset {
+    margin: 0;
+  }
+  fieldset {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    margin-block-end: 8px;
+  }
+  form {
+    display: grid;
+    gap: 12px;
+  }
+  form > label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  small {
+    color: var(--melo-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  input:not([type="radio"]),
+  textarea {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+    color: var(--melo-text);
+    background: var(--melo-background);
+    border: 1px solid var(--melo-border);
+    border-radius: var(--melo-radius-control);
+    padding: 8px 10px;
+    font: inherit;
+  }
+  textarea {
+    resize: vertical;
+  }
+  &__categories {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border: 1px solid var(--melo-border);
+      border-radius: var(--melo-radius-control);
+      cursor: pointer;
+    }
+    label:has(:checked) {
+      color: var(--melo-accent-text);
+      border-color: var(--melo-accent-text);
+    }
+    input {
+      accent-color: var(--melo-accent-text);
+    }
+  }
+  &__close {
+    color: var(--melo-secondary);
+    width: 32px;
+    height: 32px;
+    flex: none;
+    cursor: pointer;
+  }
+  footer {
+    justify-content: flex-end;
+  }
+  footer button {
+    background: var(--melo-accent);
+    color: var(--melo-on-accent);
+    padding: 8px 16px;
+    border-radius: var(--melo-radius-control);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  footer button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}

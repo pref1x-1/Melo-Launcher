@@ -22,6 +22,8 @@ import "./library";
 import "./leveldb";
 import "./main-window-controls";
 import "./misc";
+import "./melo-security";
+import "./melo-feedback";
 import "./recompilation";
 import "./notifications";
 import "./profile";

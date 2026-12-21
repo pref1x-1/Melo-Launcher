@@ -1,3 +1,4 @@
+import MeloMark from "../../../../renderer/src/assets/melo-mark.svg?react";
 import { ArrowLeftIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 import cn from "classnames";
@@ -293,6 +294,13 @@ function Header() {
     <div className="header">
       <HorizontalFocusGroup regionId={BIG_PICTURE_HEADER_REGION_ID} asChild>
         <header className="header__container">
+          <MeloMark
+            className="header__melo-mark"
+            width={26}
+            height={26}
+            role="img"
+            aria-label="Melo Launcher"
+          />
           <FocusItem id={HEADER_BACK_BUTTON_ID} asChild>
             <button className="header__action" onClick={() => navigate(-1)}>
               <ArrowLeftIcon size={24} weight="bold" />

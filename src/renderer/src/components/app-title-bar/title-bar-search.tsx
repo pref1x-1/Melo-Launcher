@@ -116,6 +116,18 @@ export function TitleBarSearch() {
     return () => window.removeEventListener("resize", updateDropdownPosition);
   }, [isDropdownVisible]);
 
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.code === "KeyK") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
+
   const handleFocus = () => {
     if (isFocused && isDropdownVisible) {
       updateDropdownPosition();

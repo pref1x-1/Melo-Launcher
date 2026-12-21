@@ -1,12 +1,12 @@
-$background-color: #121212;
-$dark-background-color: #0d0d0d;
+$background-color: var(--melo-background);
+$dark-background-color: var(--melo-surface);
 
-$muted-color: #f0f1f7;
-$body-color: #d0d1d7;
+$muted-color: var(--melo-text);
+$body-color: var(--melo-text);
 // Secondary text: captions, timestamps, helper text.
-$subtle-color: #8e919b;
+$subtle-color: var(--melo-secondary);
 
-$border-color: rgba(255, 255, 255, 0.08);
+$border-color: var(--melo-border);
 $success-color: #1c9749;
 $danger-color: #801d1e;
 $error-color: #e11d48;

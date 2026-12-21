@@ -1,4 +1,5 @@
 @use "./scss/globals.scss";
+@use "./scss/melo-tokens.scss";
 
 * {
   box-sizing: border-box;
@@ -32,9 +33,7 @@ main {
 body {
   overflow: hidden;
   user-select: none;
-  font-family:
-    Noto Sans,
-    sans-serif;
+  font-family: var(--melo-font);
   font-size: globals.$body-font-size;
   color: globals.$body-color;
   margin: 0;
@@ -85,6 +84,14 @@ main {
 
 #root {
   flex-direction: column;
+  background-color: var(--melo-background);
+}
+
+#root:has(> .melo-notification-window) { background-color: transparent; }
+
+.melo-route-loading {
+  width: 100%;
+  min-height: 2px;
 }
 
 main {

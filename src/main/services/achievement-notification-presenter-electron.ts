@@ -1,7 +1,7 @@
 import { isStaging } from "@main/constants";
 import type { AchievementCustomNotificationPosition } from "@types";
 import { BrowserWindow, app, screen } from "electron";
-import path from "node:path";
+import { meloWebPreferences } from "./melo-web-preferences";
 import { AchievementNotificationPresenter } from "./achievement-notification-presenter";
 import { logger } from "./logger";
 import { WindowManager } from "./window-manager";
@@ -104,8 +104,7 @@ export const achievementNotificationPresenter =
         x,
         y,
         webPreferences: {
-          preload: path.join(__dirname, "../preload/index.mjs"),
-          sandbox: false,
+          ...meloWebPreferences(),
           backgroundThrottling: false,
         },
       });

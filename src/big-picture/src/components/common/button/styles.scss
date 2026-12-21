@@ -1,12 +1,12 @@
 .button {
-  --button-custom-color: var(--primary);
-  --button-custom-hover-color: var(--primary-hover);
-  --button-custom-text-color: var(--background);
+  --button-custom-color: var(--melo-accent);
+  --button-custom-hover-color: color-mix(in srgb, var(--melo-accent) 85%, white);
+  --button-custom-text-color: var(--melo-on-accent);
   appearance: none;
   cursor: pointer;
   height: 44px;
   padding: 0px calc(var(--spacing-unit) * 4);
-  border-radius: var(--spacing-unit);
+  border-radius: var(--melo-radius-control);
   border: none;
   font-family: var(--font-space-grotesk);
   font-weight: 400;

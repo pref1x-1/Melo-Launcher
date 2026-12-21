@@ -34,7 +34,6 @@ import type {
   GameRunning,
   TorBoxUser,
   Theme,
-  Auth,
   ShortcutLocation,
   Ps2MemcardScanInput,
   Ps2MemcardScanProgress,
@@ -187,6 +186,18 @@ declare global {
   };
 
   interface Electron {
+    rendererSandboxed?: boolean;
+    meloFeedbackAvailable: () => Promise<boolean>;
+    sendMeloFeedback: (report: import("../../shared/melo-feedback").FeedbackReport) => Promise<import("../../shared/melo-feedback").FeedbackResult>;
+    getMeloSecurityStatus: () => Promise<{
+      rendererIsolated: boolean;
+    webSecurityEnabled: boolean;
+    nodeIntegrationEnabled: boolean;
+    hydraSession: boolean;
+      secureStorageAvailable: boolean;
+      packaged: boolean;
+      runtimeVersion: string;
+    }>;
     onCloudSaveAutomaticSyncModeChanged: (
       callback: (event: CloudSaveAutomaticSyncModeChangedEvent) => void
     ) => () => void;
@@ -1405,7 +1416,6 @@ declare global {
     restartAndInstallUpdate: () => Promise<void>;
 
     /* Auth */
-    getAuth: () => Promise<Auth | null>;
     signOut: () => Promise<void>;
     openAuthWindow: (page: AuthPage) => Promise<void>;
     minimizeAuthWindow: () => Promise<void>;

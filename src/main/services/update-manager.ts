@@ -1,73 +1,95 @@
-import updater, { UpdateInfo } from "electron-updater";
-import { logger, WindowManager } from "@main/services";
-import { AppUpdaterEvent, UserPreferences } from "@types";
+import updater, { type UpdateInfo } from "electron-updater";
 import { app } from "electron";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { parse } from "yaml";
+import type { AppUpdaterEvent } from "@types";
+import { logger, WindowManager } from "@main/services";
 import { publishNotificationUpdateReadyToInstall } from "@main/services/notifications";
-import { db, levelKeys } from "@main/level";
 
 const { autoUpdater } = updater;
-const sendEventsForDebug = false;
+
+async function hasVerifiedUpdateChannel() {
+  if (
+    !app.isPackaged ||
+    process.platform !== "win32" ||
+    process.env.PORTABLE_EXECUTABLE_FILE
+  )
+    return false;
+
+  try {
+    const manifest = await readFile(
+      path.join(process.resourcesPath, "app-update.yml"),
+      "utf8"
+    );
+    const config = parse(manifest);
+    const target = new URL(config.url);
+    const publishers = Array.isArray(config.publisherName)
+      ? config.publisherName
+      : [config.publisherName];
+    return (
+      config.provider === "generic" &&
+      target.protocol === "https:" &&
+      !target.username &&
+      !target.password &&
+      publishers.length > 0 &&
+      publishers.every(
+        (name: unknown) => typeof name === "string" && name.trim().length > 0
+      )
+    );
+  } catch {
+    return false;
+  }
+}
 
 export class UpdateManager {
-  private static hasNotified = false;
-  private static newVersion = "";
-
-  private static mockValuesForDebug() {
-    this.sendEvent({ type: "update-available", info: { version: "3.3.1" } });
-    this.sendEvent({ type: "update-downloaded" });
-  }
+  private static available: Promise<boolean> | undefined;
+  private static checking = false;
+  private static ready = false;
 
   private static sendEvent(event: AppUpdaterEvent) {
     WindowManager.mainWindow?.webContents.send("autoUpdaterEvent", event);
   }
 
-  private static async isAutoInstallEnabled() {
-    if (process.platform === "darwin") return false;
-    if (process.platform === "win32") {
-      return process.env.PORTABLE_EXECUTABLE_FILE == null;
-    }
-
-    if (process.platform === "linux") {
-      const userPreferences = await db.get<string, UserPreferences | null>(
-        levelKeys.userPreferences,
-        {
-          valueEncoding: "json",
-        }
-      );
-
-      return userPreferences?.enableAutoInstall === true;
-    }
-
-    return false;
+  private static async configure() {
+    if (!(await hasVerifiedUpdateChannel())) return false;
+    autoUpdater.logger = logger;
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = false;
+    autoUpdater.on("update-available", (info: UpdateInfo) => {
+      this.sendEvent({ type: "update-available", info });
+    });
+    autoUpdater.on("update-downloaded", (info: UpdateInfo) => {
+      if (this.ready) return;
+      this.ready = true;
+      this.sendEvent({ type: "update-downloaded" });
+      publishNotificationUpdateReadyToInstall(info.version);
+    });
+    autoUpdater.on("error", () =>
+      logger.warn("Melo update check or verification failed")
+    );
+    return true;
   }
 
   public static async checkForUpdates() {
-    autoUpdater
-      .removeAllListeners()
-      .on("update-available", (info: UpdateInfo) => {
-        this.sendEvent({ type: "update-available", info });
-        this.newVersion = info.version;
-      })
-      .on("update-downloaded", () => {
-        this.sendEvent({ type: "update-downloaded" });
-
-        if (!this.hasNotified) {
-          this.hasNotified = true;
-          publishNotificationUpdateReadyToInstall(this.newVersion);
-        }
-      });
-
-    const isAutoInstallAvailable = await this.isAutoInstallEnabled();
-
-    if (app.isPackaged) {
-      autoUpdater.autoDownload = isAutoInstallAvailable;
-      autoUpdater.checkForUpdates().then((result) => {
-        logger.log(`Check for updates result: ${result}`);
-      });
-    } else if (sendEventsForDebug) {
-      this.mockValuesForDebug();
+    this.available ??= this.configure();
+    if (!(await this.available)) return false;
+    if (!this.checking && !this.ready) {
+      this.checking = true;
+      void autoUpdater
+        .checkForUpdates()
+        .then((result) => result?.downloadPromise)
+        .catch(() => logger.warn("Unable to retrieve a verified Melo update"))
+        .finally(() => {
+          this.checking = false;
+        });
     }
+    return true;
+  }
 
-    return isAutoInstallAvailable;
+  public static installVerifiedUpdate() {
+    if (!this.ready) return;
+    this.ready = false;
+    autoUpdater.quitAndInstall(false);
   }
 }

@@ -198,7 +198,7 @@ $leaderboard-muted: globals.$subtle-color;
     padding: calc(globals.$spacing-unit * 1.5) calc(globals.$spacing-unit * 3);
     border-radius: 8px;
     border: 1px solid globals.$border-color;
-    background: rgba(globals.$background-color, 0.9);
+    background: color-mix(in srgb, globals.$background-color 90%, transparent);
 
     small {
       font-size: globals.$small-font-size;

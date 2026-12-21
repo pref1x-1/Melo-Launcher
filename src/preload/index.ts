@@ -1,7 +1,6 @@
 // See the Electron documentation for details on how to use preload scripts:
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 import { contextBridge, ipcRenderer } from "electron";
-import { randomUUID } from "node:crypto";
 
 import type {
   SystemPowerAction,
@@ -135,7 +134,7 @@ const invokeCloudSaveOperation = async <TResult = SyncGameCloudSaveResult>(
   args: unknown[],
   onProgress?: (progress: CloudSaveSyncProgressPayload) => void
 ) => {
-  const operationId = randomUUID();
+  const operationId = globalThis.crypto.randomUUID();
   const listener = (
     _event: Electron.IpcRendererEvent,
     progress: CloudSaveSyncIpcProgressPayload
@@ -155,7 +154,7 @@ const invokeGameArtifactExport = async (
   suggestedName: string,
   onProgress?: (progress: LegacySaveExportProgress) => void
 ): Promise<LegacySaveExportResult> => {
-  const operationId = randomUUID();
+  const operationId = globalThis.crypto.randomUUID();
   const listener = (
     _event: Electron.IpcRendererEvent,
     progress: LegacySaveExportIpcProgress
@@ -177,6 +176,16 @@ const invokeGameArtifactExport = async (
 };
 
 contextBridge.exposeInMainWorld("electron", {
+  rendererSandboxed: process.sandboxed,
+  getMeloSecurityStatus: (): Promise<{
+    rendererIsolated: boolean;
+    webSecurityEnabled: boolean;
+    nodeIntegrationEnabled: boolean;
+    hydraSession: boolean;
+    secureStorageAvailable: boolean;
+    packaged: boolean;
+    runtimeVersion: string;
+  }> => ipcRenderer.invoke("getMeloSecurityStatus"),
   onCloudSaveAutomaticSyncModeChanged: (
     callback: (event: CloudSaveAutomaticSyncModeChangedEvent) => void
   ) => {
@@ -1626,6 +1635,9 @@ contextBridge.exposeInMainWorld("electron", {
 
   /* Misc */
   ping: () => ipcRenderer.invoke("ping"),
+  meloFeedbackAvailable: (): Promise<boolean> => ipcRenderer.invoke("meloFeedbackAvailable"),
+  sendMeloFeedback: (report: import("../shared/melo-feedback").FeedbackReport): Promise<import("../shared/melo-feedback").FeedbackResult> =>
+    ipcRenderer.invoke("sendMeloFeedback", report),
   getVersion: () => ipcRenderer.invoke("getVersion"),
   getDefaultDownloadsPath: () => ipcRenderer.invoke("getDefaultDownloadsPath"),
   getScreenshotsPath: () => ipcRenderer.invoke("getScreenshotsPath"),
@@ -1725,7 +1737,7 @@ contextBridge.exposeInMainWorld("electron", {
     ipcRenderer.invoke("openFolder", folderPath),
   getAppSessionId: () => ipcRenderer.invoke("getAppSessionId"),
   isStaging: () => ipcRenderer.invoke("isStaging"),
-  isPortableVersion: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
+  isPortableVersion: process.argv.includes("--melo-portable"),
   openExternal: (src: string) => ipcRenderer.invoke("openExternal", src),
   openCheckout: (options?: OpenCheckoutOptions) =>
     ipcRenderer.invoke("openCheckout", options),
@@ -1877,10 +1889,7 @@ contextBridge.exposeInMainWorld("electron", {
   checkHomebrewFolderExists: () =>
     ipcRenderer.invoke("checkHomebrewFolderExists"),
   platform: process.platform,
-  isWayland:
-    process.platform === "linux" &&
-    (process.env.XDG_SESSION_TYPE?.toLowerCase() === "wayland" ||
-      Boolean(process.env.WAYLAND_DISPLAY)),
+  isWayland: process.argv.includes("--melo-wayland"),
   hasNativeWindowDecorations: process.argv.includes(
     NATIVE_WINDOW_DECORATIONS_ARGUMENT
   ),
@@ -2188,7 +2197,6 @@ contextBridge.exposeInMainWorld("electron", {
   },
 
   /* Auth */
-  getAuth: () => ipcRenderer.invoke("getAuth"),
   signOut: () => ipcRenderer.invoke("signOut"),
   openAuthWindow: (page: AuthPage) =>
     ipcRenderer.invoke("openAuthWindow", page),

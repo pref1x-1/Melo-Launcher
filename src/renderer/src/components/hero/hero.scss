@@ -2,22 +2,14 @@
 
 .hero {
   width: 100%;
-  height: 300px;
-  min-height: 250px;
-  border-radius: 0;
+  block-size: clamp(190px, 29cqi, 300px);
+  border-radius: var(--melo-radius-panel);
   color: #dadbe1;
   overflow: hidden;
-  box-shadow: 0px 0px 15px 0px #000000;
   cursor: pointer;
   border: solid 1px globals.$border-color;
   z-index: 1;
   flex-shrink: 0;
-
-  // The window is never narrower than 1024px, so only its height matters.
-  @media (min-height: 800px) {
-    height: 400px;
-    min-height: 400px;
-  }
 
   &__media {
     object-fit: cover;
@@ -26,7 +18,7 @@
     z-index: -1;
     width: 100%;
     height: 100%;
-    transition: all ease 0.2s;
+    transition: transform var(--melo-motion);
     image-rendering: revert;
   }
   &:hover &__media {
@@ -44,8 +36,12 @@
 
   &__description {
     max-width: 700px;
-    color: globals.$muted-color;
-    text-align: left;
+    color: #f6f5f9;
+    text-align: start;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
     line-height: 20px;
     margin-top: calc(globals.$spacing-unit * 2);
   }
@@ -53,7 +49,7 @@
   &__content {
     width: 100%;
     height: 100%;
-    padding: calc(globals.$spacing-unit * 4) calc(globals.$spacing-unit * 3);
+    padding: var(--melo-space-3);
     gap: calc(globals.$spacing-unit * 2);
     display: flex;
     flex-direction: column;

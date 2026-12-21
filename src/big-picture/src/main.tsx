@@ -1,3 +1,7 @@
+import "@fontsource/noto-sans/400.css";
+import "@fontsource/noto-sans/700.css";
+import "../../renderer/src/melo-appearance";
+import "../../renderer/src/scss/melo-tokens.scss";
 import ReactDOM from "react-dom/client";
 import { StrictMode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";

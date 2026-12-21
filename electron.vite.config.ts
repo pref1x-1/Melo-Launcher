@@ -94,10 +94,17 @@ export default defineConfig(({ mode }) => {
     preload: {
       build: {
         minify,
+        rollupOptions: {
+          input: {
+            index: resolve("src/preload/index.ts"),
+            tray: resolve("src/preload/tray.ts"),
+          },
+          output: { format: "cjs", entryFileNames: "[name].cjs" },
+        },
       },
       plugins: [
         externalizeDepsPlugin(),
-        ...(isProduction ? [obfuscate()] : []),
+
       ],
     },
     bigPicture: {
@@ -126,6 +133,12 @@ export default defineConfig(({ mode }) => {
       build: {
         minify,
         sourcemap,
+        rollupOptions: {
+          input: {
+            index: resolve("src/renderer/index.html"),
+            tray: resolve("src/renderer/tray.html"),
+          },
+        },
       },
       esbuild: {
         keepNames: !isProduction,

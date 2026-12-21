@@ -7,7 +7,6 @@ import {
   powerMonitor,
   protocol,
 } from "electron";
-import updater from "electron-updater";
 import i18n from "i18next";
 import path from "node:path";
 import url from "node:url";
@@ -55,7 +54,6 @@ import {
 import { steamSyncOrchestrator } from "./services/steam-integration/steam-sync-orchestrator";
 import { achievementNotificationPresenter } from "./services/achievement-notification-presenter-electron";
 import {
-  initializeEpicIntegration,
   shutdownEpicIntegration,
   suspendEpicPlaytime,
   resumeEpicPlaytime,
@@ -67,16 +65,6 @@ if (process.platform === "linux") removeAppImageLibraryPath();
 crashReporter.start({
   uploadToServer: false,
 });
-
-const { autoUpdater } = updater;
-
-autoUpdater.setFeedURL({
-  provider: "github",
-  owner: "hydralauncher",
-  repo: "hydra",
-});
-
-autoUpdater.logger = logger;
 
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) app.quit();
@@ -113,7 +101,9 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
-if (process.defaultApp) {
+if (app.commandLine.hasSwitch("melo-profile")) {
+  // Explicit test profiles must not change the system protocol association.
+} else if (process.defaultApp) {
   if (process.argv.length >= 2) {
     app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [
       path.resolve(process.argv[1]),
@@ -124,8 +114,9 @@ if (process.defaultApp) {
 }
 
 const initializeApp = async () => {
-  refreshPortableShortcutLauncher();
-  electronApp.setAppUserModelId("gg.hydralauncher.hydra");
+  if (!app.commandLine.hasSwitch("melo-profile"))
+    refreshPortableShortcutLauncher();
+  electronApp.setAppUserModelId("com.melolauncher.desktop");
 
   logger.info("Crash dumps directory", app.getPath("crashDumps"));
 
@@ -201,16 +192,6 @@ const initializeApp = async () => {
 
   await WindowManager.loadWindowDecorationsPreference();
 
-  try {
-    await loadState();
-  } catch (error) {
-    logger.error("Failed to load app state during startup", error);
-  }
-  // Optional integration failures must not interrupt launcher startup.
-  await initializeEpicIntegration().catch((error) => {
-    logger.warn("Epic integration initialization unavailable", error);
-  });
-
   // Suspend can outlive the 60s stall watchdog; reconnect right away instead
   powerMonitor.on("suspend", suspendEpicPlaytime);
   powerMonitor.on("resume", () => {
@@ -238,15 +219,30 @@ const initializeApp = async () => {
 
   await loadSocialWindowsBounds();
 
-  if (
-    !process.argv.includes("--hidden") &&
-    !isBackgroundDeepLink(deepLinkArg, COLD_START_BACKGROUND_DEEP_LINK_HOSTS)
-  ) {
-    WindowManager.createMainWindow({ forceBigPicture });
-    if (!forceBigPicture) void restoreSocialWindows();
-  }
+  let startupWindowRequested = false;
+  const showStartupWindow = () => {
+    if (
+      startupWindowRequested ||
+      process.argv.includes("--hidden") ||
+      isBackgroundDeepLink(deepLinkArg, COLD_START_BACKGROUND_DEEP_LINK_HOSTS)
+    )
+      return;
+    startupWindowRequested = true;
+    void WindowManager.createMainWindow({ forceBigPicture }).catch(() => {
+      logger.error("Unable to create the startup window");
+    });
+  };
 
-  WindowManager.createSystemTray(language || "en");
+  try {
+    await loadState(showStartupWindow);
+  } catch (error) {
+    logger.error("Failed to load app state during startup", error);
+  }
+  showStartupWindow();
+  if (startupWindowRequested && !forceBigPicture) void restoreSocialWindows();
+
+  // Downloads and local API state have been initialized before tray actions are exposed.
+  void WindowManager.createSystemTray(language || "en");
 
   if (deepLinkArg) {
     handleDeepLinkPath(deepLinkArg);

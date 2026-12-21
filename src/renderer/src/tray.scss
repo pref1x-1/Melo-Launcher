@@ -1,0 +1,98 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--melo-text);
+  font: 12px/1.4 var(--melo-font);
+}
+
+.tray {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--melo-border);
+  border-radius: var(--melo-radius-panel);
+  background: var(--melo-surface);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--melo-space-1);
+    min-height: 32px;
+    padding-inline: var(--melo-space-1);
+    border-bottom: 1px solid var(--melo-border);
+    font-weight: 700;
+  }
+
+  &__actions {
+    padding-block-start: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--melo-space-1);
+    width: 100%;
+    height: 31px;
+    padding-inline: var(--melo-space-1);
+    border: 0;
+    border-radius: var(--melo-radius-control);
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--melo-motion);
+
+    svg {
+      flex: none;
+      color: var(--melo-secondary);
+    }
+
+    span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:is(:hover, :focus-visible) {
+      background: var(--melo-elevated);
+
+      svg {
+        color: var(--melo-accent-text);
+      }
+    }
+
+    &--danger {
+      color: light-dark(#a82342, #ff93a5);
+
+      svg,
+      &:is(:hover, :focus-visible) svg {
+        color: inherit;
+      }
+
+      &:is(:hover, :focus-visible) {
+        background: color-mix(in srgb, currentColor 10%, transparent);
+        outline-color: currentColor;
+      }
+    }
+  }
+
+  &__divider {
+    height: 1px;
+    margin: 4px var(--melo-space-1);
+    border: 0;
+    background: var(--melo-border);
+  }
+}
+
+[dir="rtl"] .tray__direction {
+  transform: scaleX(-1);
+}

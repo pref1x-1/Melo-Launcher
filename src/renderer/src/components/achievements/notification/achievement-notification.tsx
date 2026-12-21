@@ -3,7 +3,8 @@ import {
   AchievementNotificationInfo,
 } from "@types";
 import cn from "classnames";
-import HydraIcon from "@renderer/assets/icons/hydra.svg?react";
+import MeloIconUrl from "@renderer/assets/melo-mark.svg?url";
+import MeloIcon from "@renderer/assets/melo-mark.svg?react";
 import {
   AlertIcon,
   DeviceCameraIcon,
@@ -68,7 +69,7 @@ export function AchievementNotificationItem({
     >
       {achievement.points !== undefined && (
         <div className="achievement-notification__chip">
-          <HydraIcon className="achievement-notification__chip__icon" />
+          <MeloIcon className="achievement-notification__chip__icon" />
           <span className="achievement-notification__chip__label">
             +{achievement.points}
           </span>
@@ -88,7 +89,7 @@ export function AchievementNotificationItem({
               </span>
             ) : (
               <img
-                src={achievement.iconUrl}
+                src={achievement.iconUrl || MeloIconUrl}
                 alt={achievement.title}
                 className="achievement-notification__icon"
               />

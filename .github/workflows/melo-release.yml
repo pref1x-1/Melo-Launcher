@@ -1,0 +1,45 @@
+name: Melo Windows release
+on:
+  push:
+    tags: ['v5.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'pref1x-1/Melo-Launcher'
+    runs-on: windows-2022
+    env:
+      MAIN_VITE_API_URL: ${{ vars.MAIN_VITE_API_URL || 'https://hydra-api-us-east-1.losbroxas.org' }}
+      MAIN_VITE_AUTH_URL: ${{ vars.MAIN_VITE_AUTH_URL || 'https://auth.hydralauncher.gg' }}
+      MAIN_VITE_CHECKOUT_URL: ${{ vars.MAIN_VITE_CHECKOUT_URL || 'https://checkout.hydralauncher.gg' }}
+      MAIN_VITE_NIMBUS_API_URL: ${{ vars.MAIN_VITE_NIMBUS_API_URL || 'https://api.hydranimbus.com' }}
+      MAIN_VITE_WS_URL: ${{ vars.MAIN_VITE_WS_URL || 'wss://ws.hydralauncher.gg' }}
+      MAIN_VITE_MELO_FEEDBACK_URL: ${{ vars.MAIN_VITE_MELO_FEEDBACK_URL }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+      - uses: dtolnay/rust-toolchain@stable
+      - run: yarn install --frozen-lockfile
+      - run: yarn typecheck
+      - run: yarn build:win
+      - run: node scripts/melo-smoke.mjs dist/win-unpacked/Melo.exe dist/smoke.json
+      - name: Calculate SHA-256
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -Filter 'Melo-*.exe' |
+            Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: melo-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/Melo-*.exe
+            dist/SHA256SUMS.txt
+            dist/smoke.json
