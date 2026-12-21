@@ -1,6 +1,7 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  BugIcon,
   DashIcon,
   ScreenFullIcon,
   ScreenNormalIcon,
@@ -8,11 +9,13 @@ import {
   XIcon,
 } from "@primer/octicons-react";
 import cn from "classnames";
+import MeloMark from "@renderer/assets/melo-mark.svg?react";
 
 import { MAIN_WINDOW_TITLE_BAR_HEIGHT } from "@shared";
 
 import { NavigationArrows } from "../navigation-arrows/navigation-arrows";
 import { TitleBarSearch } from "./title-bar-search";
+import { MeloFeedback } from "./melo-feedback";
 import "./app-title-bar.scss";
 import "./title-bar-search.scss";
 
@@ -22,7 +25,6 @@ const titleBarStyle = {
 
 export interface AppTitleBarProps {
   hasActiveSubscription: boolean;
-  version: string;
   isWindowMaximized: boolean;
 }
 
@@ -31,12 +33,9 @@ export interface AppTitleBarProps {
  * forward where the pages start, search in the middle, and the window
  * controls each platform needs.
  */
-export function AppTitleBar({
-  hasActiveSubscription,
-  version,
-  isWindowMaximized,
-}: Readonly<AppTitleBarProps>) {
-  const { t } = useTranslation(["header", "sidebar"]);
+export function AppTitleBar({ isWindowMaximized }: Readonly<AppTitleBarProps>) {
+  const { t } = useTranslation(["header", "sidebar", "melo"]);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const { platform, hasNativeWindowDecorations } = window.electron;
 
@@ -45,8 +44,7 @@ export function AppTitleBar({
   const hasCustomFrame =
     platform === "win32" ||
     (platform === "linux" && !hasNativeWindowDecorations);
-  const hasCustomWindowControls =
-    platform === "linux" && !hasNativeWindowDecorations;
+  const hasCustomWindowControls = hasCustomFrame;
 
   return (
     <header
@@ -58,22 +56,12 @@ export function AppTitleBar({
     >
       <div className="title-bar__brand">
         {hasCustomFrame && (
-          <h4>
-            Hydra
-            {hasActiveSubscription && (
-              <span className="title-bar__cloud-text"> Cloud</span>
-            )}
-          </h4>
-        )}
-
-        {version && (
-          <button
-            type="button"
-            data-open-workwonders-changelog-mini
-            className="title-bar__version"
-          >
-            v{version}
-          </button>
+          <MeloMark
+            width={26}
+            height={26}
+            role="img"
+            aria-label="Melo Launcher"
+          />
         )}
       </div>
 
@@ -91,6 +79,17 @@ export function AppTitleBar({
         <VideoIcon size={14} />
         {t("big_picture", { ns: "sidebar" })}
       </button>
+
+      <button
+        type="button"
+        className="title-bar__feedback"
+        aria-label={t("feedback", { ns: "melo" })}
+        title={t("feedback", { ns: "melo" })}
+        onClick={() => setFeedbackOpen(true)}
+      >
+        <BugIcon size={17} />
+      </button>
+      {feedbackOpen && <MeloFeedback close={() => setFeedbackOpen(false)} />}
 
       {hasCustomWindowControls && (
         <div className="title-bar__window-controls">

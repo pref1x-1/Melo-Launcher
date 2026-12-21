@@ -1,6 +1,6 @@
 import { is } from "@electron-toolkit/utils";
 import { isStaging } from "@main/constants";
-import { db, gamesSublevel, levelKeys } from "@main/level";
+import { db, downloadsSublevel, gamesSublevel, levelKeys } from "@main/level";
 import icon from "@resources/icon.png?asset";
 import trayIconDark from "@resources/tray-icon-dark.png?asset";
 import trayIcon from "@resources/tray-icon.png?asset";
@@ -11,7 +11,6 @@ import {
   CUSTOM_WINDOW_BORDER_WIDTH,
   CUSTOM_WINDOW_TITLE_BAR_HEIGHT,
   MAIN_WINDOW_TITLE_BAR_HEIGHT,
-  NATIVE_WINDOW_DECORATIONS_ARGUMENT,
 } from "@shared";
 import type {
   AchievementCustomNotificationPosition,
@@ -28,7 +27,6 @@ import type {
 import {
   BrowserWindow,
   Menu,
-  MenuItem,
   MenuItemConstructorOptions,
   Tray,
   WebContentsView,
@@ -44,6 +42,13 @@ import path from "node:path";
 import UserAgent from "user-agents";
 import { HydraApi } from "./hydra-api";
 import { logger } from "./logger";
+import {
+  isolatedWebPreferences,
+  meloWebPreferences,
+} from "./melo-web-preferences";
+import { TrayPopup } from "./tray-popup";
+import { protectAppRenderer } from "./renderer-trust";
+import { parseExternalUrl } from "../helpers/external-url";
 import {
   addSteamGridDbCacheControl,
   isSteamGridDbArtworkRequest,
@@ -165,9 +170,13 @@ export class WindowManager {
   }
 
   private static getMainWindowFrameOptions(): Electron.BrowserWindowConstructorOptions {
-    if (process.platform !== "linux") {
+    if (process.platform === "win32") {
+      return { titleBarStyle: "hidden", backgroundColor: "#11121a" };
+    }
+
+    if (process.platform === "darwin") {
       return {
-        backgroundColor: "#1c1c1c",
+        backgroundColor: "#11121a",
         titleBarStyle: "hidden",
         titleBarOverlay: {
           symbolColor: "#DADBE1",
@@ -178,57 +187,30 @@ export class WindowManager {
     }
 
     if (this.hasNativeWindowDecorations) {
-      return { frame: true, backgroundColor: "#1c1c1c" };
+      return { frame: true, backgroundColor: "#11121a" };
     }
 
     return {
       frame: false,
       ...(isLinuxWayland
         ? { transparent: true, backgroundColor: "#00000000" }
-        : { backgroundColor: "#1c1c1c" }),
+        : { backgroundColor: "#11121a" }),
     };
   }
 
   private static getDecoratedWindowWebPreferences(): Electron.WebPreferences {
-    return {
-      preload: path.join(__dirname, "../preload/index.mjs"),
-      sandbox: false,
-      additionalArguments: this.hasNativeWindowDecorations
-        ? [NATIVE_WINDOW_DECORATIONS_ARGUMENT]
-        : [],
-    };
-  }
-
-  private static formatVersionNumber(version: string) {
-    return version.replaceAll(".", "-");
+    return meloWebPreferences(this.hasNativeWindowDecorations);
   }
 
   public static async loadWindowURL(window: BrowserWindow, hash: string = "") {
-    // HMR for renderer base on electron-vite cli.
-    // Load the remote URL for development or the local html file for production.
-    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-      window.loadURL(`${process.env["ELECTRON_RENDERER_URL"]}#/${hash}`);
-    } else if (import.meta.env.MAIN_VITE_LAUNCHER_SUBDOMAIN) {
-      // Try to load from remote URL in production
-      try {
-        await window.loadURL(
-          `https://release-v${this.formatVersionNumber(app.getVersion())}.${import.meta.env.MAIN_VITE_LAUNCHER_SUBDOMAIN}#/${hash}`
-        );
-      } catch (error) {
-        // Fall back to local file if remote URL fails
-        logger.error(
-          "Failed to load from MAIN_VITE_LAUNCHER_SUBDOMAIN, falling back to local file:",
-          error
-        );
-        window.loadFile(path.join(__dirname, "../renderer/index.html"), {
-          hash,
-        });
-      }
-    } else {
-      window.loadFile(path.join(__dirname, "../renderer/index.html"), {
-        hash,
-      });
+    protectAppRenderer(window.webContents);
+    if (is.dev && process.env.ELECTRON_RENDERER_URL) {
+      await window.loadURL(process.env.ELECTRON_RENDERER_URL + "#/" + hash);
+      return;
     }
+    await window.loadFile(path.join(__dirname, "../renderer/index.html"), {
+      hash,
+    });
   }
 
   private static async loadMainWindowURL(hash: string = "") {
@@ -494,6 +476,9 @@ export class WindowManager {
 
     mainWindow.on("close", async () => {
       this.mainWindowInstance = null;
+      const lastBounds = mainWindow.getBounds();
+      const isMaximized = mainWindow.isMaximized() ?? false;
+      mainWindow.setProgressBar(-1);
 
       const userPreferences = await db.get<string, UserPreferences>(
         levelKeys.userPreferences,
@@ -502,10 +487,6 @@ export class WindowManager {
         }
       );
 
-      mainWindow.setProgressBar(-1);
-
-      const lastBounds = mainWindow.getBounds();
-      const isMaximized = mainWindow.isMaximized() ?? false;
       const screenConfig = isMaximized
         ? {
             x: undefined,
@@ -528,7 +509,11 @@ export class WindowManager {
     });
 
     mainWindow.webContents.setWindowOpenHandler((handler) => {
-      shell.openExternal(handler.url);
+      const url = parseExternalUrl(handler.url);
+      if (url)
+        void shell
+          .openExternal(url)
+          .catch(() => logger.warn("Could not open browser link"));
       return { action: "deny" };
     });
   }
@@ -569,10 +554,7 @@ export class WindowManager {
       icon,
       frame: false,
       show: false,
-      webPreferences: {
-        preload: path.join(__dirname, "../preload/index.mjs"),
-        sandbox: false,
-      },
+      webPreferences: meloWebPreferences(),
     });
 
     this.bigPicture.removeMenu();
@@ -632,7 +614,7 @@ export class WindowManager {
       minWidth: FRIENDS_WINDOW_MIN_SIZE.width,
       minHeight: FRIENDS_WINDOW_MIN_SIZE.height,
       maximizable: false,
-      backgroundColor: "#1c1c1c",
+      backgroundColor: "#11121a",
       frame: this.hasNativeWindowDecorations,
       icon,
       webPreferences: this.getDecoratedWindowWebPreferences(),
@@ -773,7 +755,7 @@ export class WindowManager {
       minHeight: CHAT_WINDOW_MIN_SIZE.height,
       maximizable: false,
       fullscreenable: false,
-      backgroundColor: "#1c1c1c",
+      backgroundColor: "#11121a",
       frame: this.hasNativeWindowDecorations,
       icon,
       webPreferences: this.getDecoratedWindowWebPreferences(),
@@ -1190,17 +1172,14 @@ export class WindowManager {
     const authWindow = new BrowserWindow({
       width: AUTH_WINDOW_CONTENT_WIDTH,
       height: AUTH_WINDOW_CONTENT_HEIGHT,
-      backgroundColor: "#1c1c1c",
+      backgroundColor: "#11121a",
       parent: parentWindow,
       modal: true,
       show: false,
       maximizable: false,
       resizable: false,
       minimizable: false,
-      webPreferences: {
-        sandbox: false,
-        nodeIntegrationInSubFrames: true,
-      },
+      webPreferences: isolatedWebPreferences,
     });
 
     authWindow.removeMenu();
@@ -1239,11 +1218,8 @@ export class WindowManager {
       resizable: false,
       frame: false,
       icon,
-      backgroundColor: "#1c1c1c",
-      webPreferences: {
-        preload: path.join(__dirname, "../preload/index.mjs"),
-        sandbox: false,
-      },
+      backgroundColor: "#11121a",
+      webPreferences: meloWebPreferences(),
     });
 
     this.authWindow = authWindow;
@@ -1251,10 +1227,7 @@ export class WindowManager {
     authWindow.removeMenu();
 
     const authView = new WebContentsView({
-      webPreferences: {
-        sandbox: false,
-        nodeIntegrationInSubFrames: true,
-      },
+      webPreferences: isolatedWebPreferences,
     });
 
     authWindow.contentView.addChildView(authView);
@@ -1316,8 +1289,8 @@ export class WindowManager {
     const connectionWindow = new BrowserWindow({
       width: layout.width,
       height: layout.height,
-      title: "Hydra",
-      backgroundColor: "#1c1c1c",
+      title: "Melo Launcher",
+      backgroundColor: "#11121a",
       parent: parentWindow,
       modal: true,
       show: false,
@@ -1401,7 +1374,7 @@ export class WindowManager {
         height: 720,
         minWidth: 600,
         minHeight: 540,
-        backgroundColor: "#1c1c1c",
+        backgroundColor: "#11121a",
         titleBarStyle: process.platform === "linux" ? "default" : "hidden",
         icon,
         trafficLightPosition: { x: 16, y: 16 },
@@ -1410,10 +1383,7 @@ export class WindowManager {
           color: "#151515",
           height: 34,
         },
-        webPreferences: {
-          preload: path.join(__dirname, "../preload/index.mjs"),
-          sandbox: false,
-        },
+        webPreferences: meloWebPreferences(),
         show: false,
       });
 
@@ -1484,13 +1454,10 @@ export class WindowManager {
       minimizable: false,
       fullscreenable: false,
       frame: false,
-      backgroundColor: "#1c1c1c",
+      backgroundColor: "#11121a",
       icon,
       skipTaskbar: false,
-      webPreferences: {
-        preload: path.join(__dirname, "../preload/index.mjs"),
-        sandbox: false,
-      },
+      webPreferences: meloWebPreferences(),
       show: false,
     });
     this.gameLauncherWindowInstance = gameLauncherWindow;
@@ -1601,7 +1568,57 @@ export class WindowManager {
       tray = new Tray(trayIcon);
     }
 
+    const popup = process.platform === "win32" ? new TrayPopup() : null;
     const updateSystemTray = async () => {
+      const downloads = await downloadsSublevel.values().all();
+      const active = downloads.find(
+        (download) => download.status === "active" && !download.extracting
+      );
+      const paused = orderBy(
+        downloads.filter(
+          (download) =>
+            !download.queued &&
+            download.status === "paused" &&
+            download.progress < 1 &&
+            !download.extracting
+        ),
+        "timestamp",
+        "desc"
+      )[0];
+      const downloadAction: MenuItemConstructorOptions | undefined =
+        active || paused
+          ? {
+              id: active ? "pause" : "resume",
+              label: t(
+                active ? "tray_pause_download" : "tray_resume_download",
+                { ns: "melo", lng: language }
+              ),
+              click: async () => {
+                const item = active ?? paused;
+                if (!item) return;
+                try {
+                  const { DownloadOrchestrator } = await import(
+                    "./download-orchestrator"
+                  );
+                  const accepted = active
+                    ? await DownloadOrchestrator.pauseDownloadById(
+                        item.shop,
+                        item.objectId
+                      )
+                    : await DownloadOrchestrator.resumeDownload(
+                        item.shop,
+                        item.objectId,
+                        "queueIfActive"
+                      );
+                  if (!accepted) this.focusMainWindowAndNavigate("/downloads");
+                  if (process.platform === "linux") void updateSystemTray();
+                } catch {
+                  logger.warn("Tray download action requires attention");
+                  this.focusMainWindowAndNavigate("/downloads");
+                }
+              },
+            }
+          : undefined;
       const games = await gamesSublevel
         .values()
         .all()
@@ -1616,19 +1633,21 @@ export class WindowManager {
           return sortedGames.slice(0, 6);
         });
 
-      const recentlyPlayedGames: Array<MenuItemConstructorOptions | MenuItem> =
-        games.map(({ title, executablePath }) => ({
-          label: title.length > 18 ? `${title.slice(0, 18)}…` : title,
+      const recentlyPlayedGames: MenuItemConstructorOptions[] = games.map(
+        ({ title, executablePath }) => ({
+          label: title,
           type: "normal",
           click: async () => {
             if (!executablePath) return;
 
             shell.openPath(executablePath);
           },
-        }));
+        })
+      );
 
       const contextMenu = Menu.buildFromTemplate([
         {
+          id: "open",
           label: t("open", {
             ns: "system_tray",
             lng: language,
@@ -1645,11 +1664,40 @@ export class WindowManager {
         {
           type: "separator",
         },
-        ...recentlyPlayedGames,
+        ...(recentlyPlayedGames.length
+          ? [
+              {
+                id: "recent",
+                label: t("tray_recent_games", { ns: "melo", lng: language }),
+                submenu: recentlyPlayedGames,
+              },
+            ]
+          : []),
         {
-          type: "separator",
+          id: "downloads",
+          label: t(active ? "tray_active_download" : "tray_downloads", {
+            ns: "melo",
+            lng: language,
+          }),
+          click: () => this.focusMainWindowAndNavigate("/downloads"),
+        },
+        ...(downloadAction ? [downloadAction] : []),
+        {
+          id: "settings",
+          label: t("settings", { ns: "melo", lng: language }),
+          click: () => this.focusMainWindowAndNavigate("/settings"),
+        },
+        { type: "separator" },
+        {
+          id: "restart",
+          label: t("restart", { ns: "melo", lng: language }),
+          click: () => {
+            app.relaunch();
+            app.quit();
+          },
         },
         {
+          id: "quit",
           label: t("quit", {
             ns: "system_tray",
             lng: language,
@@ -1667,11 +1715,29 @@ export class WindowManager {
     };
 
     const showContextMenu = async () => {
-      const contextMenu = await updateSystemTray();
-      tray.popUpContextMenu(contextMenu);
+      const trayBounds = tray.getBounds();
+      const cursor = screen.getCursorScreenPoint();
+      const anchor = trayBounds.width && trayBounds.height
+        ? trayBounds
+        : { ...cursor, width: 1, height: 1 };
+      try {
+        const contextMenu = await updateSystemTray();
+        if (tray.isDestroyed()) return;
+        if (popup) {
+          try {
+            await popup.show(anchor, contextMenu, language);
+            return;
+          } catch {
+            logger.warn("Could not open the Melo tray popup");
+          }
+        }
+        tray.popUpContextMenu(contextMenu);
+      } catch {
+        logger.warn("Could not refresh the system tray menu");
+      }
     };
 
-    tray.setToolTip("Hydra Launcher");
+    tray.setToolTip("Melo Launcher");
 
     if (process.platform === "win32") {
       await updateSystemTray();

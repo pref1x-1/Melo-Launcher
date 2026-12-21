@@ -1,5 +1,6 @@
-appId: gg.hydralauncher.hydra
-productName: Hydra
+appId: com.melolauncher.desktop
+productName: Melo Launcher
+compression: maximum
 beforePack: scripts/legendary-before-pack.cjs
 afterPack: scripts/legendary-after-pack.cjs
 afterSign: scripts/legendary-after-pack.cjs
@@ -22,6 +23,8 @@ extraResources:
   - from: "src/big-picture/src/assets/audio/Favorite Sound.wav"
     to: chat-message.wav
 files:
+  - '!dist/**'
+  - '!electron.main-only.config.ts'
   - "!.cache/**"
   - "!legendary/**"
   - "!resources/legendary/**"
@@ -42,7 +45,7 @@ asarUnpack:
   - node_modules/sharp/**
   - node_modules/@img/sharp-libvips-*/**
 win:
-  executableName: Hydra
+  executableName: Melo
   extraResources:
     - from: legendary/win32/${arch}
       to: legendary
@@ -66,15 +69,17 @@ win:
     - nsis
     - portable
 nsis:
-  artifactName: ${name}-${version}-setup.${ext}
+  artifactName: Melo-Setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
-  createDesktopShortcut: always
+  createDesktopShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  license: LICENSE
   oneClick: false
   allowToChangeInstallationDirectory: true
-  include: installer.nsh
 portable:
-  artifactName: ${name}-${version}-portable.${ext}
+  artifactName: Melo-Portable.${ext}
   unpackDirName: false
 mac:
   sign: scripts/legendary-mac-sign.cjs
@@ -143,9 +148,6 @@ deb:
 snap:
   allowNativeWayland: false
 npmRebuild: false
-publish:
-  provider: github
-  owner: hydralauncher
-  repo: hydra
+publish: null
 electronDownload:
   mirror: https://npmmirror.com/mirrors/electron/

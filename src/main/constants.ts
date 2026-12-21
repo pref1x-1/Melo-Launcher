@@ -3,7 +3,23 @@ import path from "node:path";
 import fs from "node:fs";
 import { SystemPath } from "./services/system-path";
 
-// Opt-in isolation for local API testing; packaged installs keep their paths.
+// Keep the upstream data directory for library, configuration, and shortcuts.
+const isolatedProfile = app.commandLine.getSwitchValue("melo-profile");
+if (isolatedProfile && path.isAbsolute(isolatedProfile)) {
+  fs.mkdirSync(isolatedProfile, { recursive: true, mode: 0o700 });
+  app.setPath("userData", isolatedProfile);
+} else if (app.isPackaged) {
+  const appData = app.getPath("appData");
+  const previousProfile = path.join(appData, "hydralauncher");
+  const namedProfile = path.join(appData, "Hydra");
+  const legacyUserData = fs.existsSync(path.join(namedProfile, "hydra-db"))
+    ? namedProfile
+    : previousProfile;
+  fs.mkdirSync(legacyUserData, { recursive: true, mode: 0o700 });
+  app.setPath("userData", legacyUserData);
+}
+
+// Opt-in isolation for local API testing.
 const developmentUserDataPath = import.meta.env.MAIN_VITE_USER_DATA_PATH;
 if (!app.isPackaged && developmentUserDataPath) {
   fs.mkdirSync(developmentUserDataPath, { recursive: true, mode: 0o700 });
@@ -12,7 +28,7 @@ if (!app.isPackaged && developmentUserDataPath) {
 
 export const defaultDownloadsPath = SystemPath.getPath("downloads");
 
-export const isStaging = import.meta.env.MAIN_VITE_API_URL.includes("staging");
+export const isStaging = import.meta.env.MAIN_VITE_API_URL?.includes("staging") ?? false;
 
 export const windowsStartMenuPath = path.join(
   SystemPath.getPath("appData"),

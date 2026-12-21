@@ -1,18 +1,6 @@
-import { app } from "electron";
 import { registerEvent } from "../register-event";
-import updater from "electron-updater";
+import { UpdateManager } from "../../services/update-manager";
 
-const { autoUpdater } = updater;
+export const restartAndInstallUpdate = () => UpdateManager.installVerifiedUpdate();
 
-export const restartAndInstallUpdate = () => {
-  autoUpdater.removeAllListeners();
-  if (app.isPackaged) {
-    autoUpdater.quitAndInstall(false);
-  }
-};
-
-const restartAndInstallUpdateEvent = async (
-  _event: Electron.IpcMainInvokeEvent
-) => restartAndInstallUpdate();
-
-registerEvent("restartAndInstallUpdate", restartAndInstallUpdateEvent);
+registerEvent("restartAndInstallUpdate", restartAndInstallUpdate);

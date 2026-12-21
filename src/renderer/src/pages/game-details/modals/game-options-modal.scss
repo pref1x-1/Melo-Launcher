@@ -88,7 +88,7 @@ $disc-menu-transition-duration: 0.15s;
 
     .game-options-modal__header-description {
       font-size: 13px;
-      color: rgba(globals.$body-color, 0.65);
+      color: color-mix(in srgb, globals.$body-color 65%, transparent);
     }
 
     .game-options-modal__row,
@@ -292,7 +292,7 @@ $disc-menu-transition-duration: 0.15s;
     &-description {
       font-size: 13px;
       font-weight: 400;
-      color: rgba(globals.$body-color, 0.65);
+      color: color-mix(in srgb, globals.$body-color 65%, transparent);
     }
 
     &-buttons {
@@ -331,7 +331,7 @@ $disc-menu-transition-duration: 0.15s;
 
     &-description {
       font-size: 13px;
-      color: rgba(globals.$body-color, 0.65);
+      color: color-mix(in srgb, globals.$body-color 65%, transparent);
     }
 
     &-action button {

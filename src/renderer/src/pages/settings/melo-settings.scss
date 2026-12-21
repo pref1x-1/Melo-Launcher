@@ -1,0 +1,48 @@
+.melo-settings {
+  display: grid;
+  gap: var(--melo-space-2);
+  justify-items: start;
+  align-content: start;
+  padding-block: var(--melo-space-2);
+  color: var(--melo-text);
+
+  h2 {
+    font-size: 1.3rem;
+  }
+  p {
+    max-inline-size: 65ch;
+    color: var(--melo-secondary);
+  }
+  dl {
+    inline-size: 100%;
+    margin: 0;
+  }
+  dd {
+    margin: 0;
+  }
+
+  &__row {
+    inline-size: min(100%, 680px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--melo-space-2);
+    padding-block: var(--melo-space-1);
+    border-block-end: 1px solid var(--melo-border);
+  }
+
+  select {
+    min-inline-size: 128px;
+    padding: var(--melo-space-1);
+    color: var(--melo-text);
+    background: var(--melo-surface);
+    border: 1px solid var(--melo-border);
+    border-radius: var(--melo-radius-control);
+    font: inherit;
+  }
+
+  &__tagline {
+    font-size: 1.125rem;
+  }
+}

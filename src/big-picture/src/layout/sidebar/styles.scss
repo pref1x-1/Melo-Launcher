@@ -6,12 +6,12 @@
   width: 72px;
   min-width: 72px;
   max-width: 72px;
-  box-shadow: 4px 0px 16px 0px rgba(0, 0, 0, 0.6);
+  border-inline-end: 1px solid var(--melo-border);
   position: fixed;
   left: 0;
   top: 0;
   bottom: 0;
-  background-color: var(--background);
+  background-color: var(--melo-surface);
   z-index: 100;
 
   &:hover,

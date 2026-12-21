@@ -1,4 +1,5 @@
 import en from "./en/translation.json";
+import he from "./he/translation.json";
 import ptPT from "./pt-PT/translation.json";
 import ptBR from "./pt-BR/translation.json";
 import es from "./es/translation.json";
@@ -38,6 +39,7 @@ export default {
   "pt-BR": ptBR,
   "pt-PT": ptPT,
   en,
+  he,
   de,
   el,
   es,

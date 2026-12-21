@@ -2,10 +2,11 @@
 
 .button {
   padding: globals.$spacing-unit globals.$spacing-unit * 2;
-  background-color: globals.$muted-color;
-  border-radius: 8px;
+  background-color: var(--melo-accent);
+  color: var(--melo-on-accent);
+  border-radius: var(--melo-radius-control);
   border: solid 1px transparent;
-  transition: all ease 0.2s;
+  transition: color var(--melo-motion), background-color var(--melo-motion), opacity var(--melo-motion);
   cursor: pointer;
   min-height: 40px;
   display: flex;
@@ -33,11 +34,11 @@
 
   &--primary {
     &:hover {
-      background-color: #dadbe1;
+      background-color: color-mix(in srgb, var(--melo-accent) 88%, white);
     }
 
     &:disabled {
-      background-color: globals.$muted-color;
+      background-color: var(--melo-accent);
     }
   }
 

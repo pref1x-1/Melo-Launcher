@@ -1,4 +1,5 @@
 import { registerEvent } from "../register-event";
+import { assertRendererRecord } from "./renderer-access";
 import { db } from "@main/level";
 import { getSublevelByName } from "./helpers";
 import { logger } from "@main/services";
@@ -8,6 +9,7 @@ const leveldbDel = async (
   key: string,
   sublevelName?: string | null
 ) => {
+  assertRendererRecord("delete", key, sublevelName);
   try {
     if (sublevelName) {
       const sublevel = getSublevelByName(sublevelName);

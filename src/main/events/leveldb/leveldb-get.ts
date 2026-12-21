@@ -1,4 +1,5 @@
 import { registerEvent } from "../register-event";
+import { assertRendererRecord } from "./renderer-access";
 import { db } from "@main/level";
 import { getSublevelByName } from "./helpers";
 import { logger } from "@main/services";
@@ -9,6 +10,7 @@ const leveldbGet = async (
   sublevelName?: string | null,
   valueEncoding: "json" | "utf8" = "json"
 ) => {
+  assertRendererRecord("read", key, sublevelName, valueEncoding);
   try {
     if (sublevelName) {
       // Note: sublevels always use "json" encoding, valueEncoding parameter is ignored

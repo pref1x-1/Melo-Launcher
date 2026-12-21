@@ -9,7 +9,9 @@ export const parseExternalUrl = (value: unknown): string | null => {
 
   try {
     const url = new URL(value);
-    return ALLOWED_PROTOCOLS.has(url.protocol) ? url.href : null;
+    return ALLOWED_PROTOCOLS.has(url.protocol) && !url.username && !url.password
+      ? url.href
+      : null;
   } catch {
     return null;
   }

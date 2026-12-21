@@ -1,8 +1,6 @@
 import type { Plugin } from "vite";
 import { MONACO_VS_URL } from "../shared/monaco";
 
-// The external resources bundle loads the Chatwoot support chat SDK and the
-// Formbricks survey SDK from these hosts.
 const EXTERNAL_RESOURCES_SCRIPT_ORIGINS = [
   "https://chatwoot.hydralauncher.gg",
   "https://forms.hydralauncher.gg",
@@ -11,14 +9,13 @@ const EXTERNAL_RESOURCES_SCRIPT_ORIGINS = [
 export const contentSecurityPolicy = (
   externalResourcesUrl: string | undefined
 ): Plugin => ({
-  name: "hydra:content-security-policy",
+  name: "melo:content-security-policy",
   transformIndexHtml: (_html, context) => {
     const scriptSources = [
       "'self'",
       ...(externalResourcesUrl ? [new URL(externalResourcesUrl).origin] : []),
       ...EXTERNAL_RESOURCES_SCRIPT_ORIGINS,
       `${MONACO_VS_URL}/`,
-      // React Refresh injects an inline preamble that only exists on the dev server.
       ...(context.server ? ["'unsafe-inline'"] : []),
     ];
 
@@ -28,12 +25,19 @@ export const contentSecurityPolicy = (
         attrs: {
           "http-equiv": "Content-Security-Policy",
           content: [
-            "default-src 'self' 'unsafe-inline' * data: local: blob:",
+            "default-src 'self'",
             `script-src ${scriptSources.join(" ")}`,
+            "style-src 'self' 'unsafe-inline' https:",
+            "font-src 'self' data: https:",
+            "img-src 'self' data: blob: local: gradient: https:",
+            "media-src 'self' data: blob: local: https:",
+            "connect-src 'self' https: wss: local: blob:" +
+              (context.server ? " http: ws:" : ""),
+            "frame-src https:",
             "worker-src 'self' blob:",
             "object-src 'none'",
-            "base-uri 'self'",
-            "media-src 'self' 'unsafe-inline' * data: local: blob:",
+            "base-uri 'none'",
+            "form-action 'none'",
           ].join("; "),
         },
         injectTo: "head-prepend",

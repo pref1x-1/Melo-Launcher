@@ -371,7 +371,7 @@ export class HydraApi {
     }
   }
 
-  static async setupApi() {
+  static async setupApi(onLocalReady?: () => void) {
     this.instance = axios.create({
       baseURL: import.meta.env.MAIN_VITE_API_URL,
       headers: { "User-Agent": `Hydra Launcher v${appVersion}` },
@@ -475,6 +475,7 @@ export class HydraApi {
       () => generation === this.authContexts.generation
     );
 
+    onLocalReady?.();
     const updatedUserData = await getUserData();
     if (generation !== this.authContexts.generation) return;
     this.updateUserSubscription(updatedUserData?.subscription);
@@ -565,6 +566,23 @@ export class HydraApi {
         await this.handleUnauthorizedError(err, generation);
       }
     }
+  }
+
+  public static async submitMeloFeedback(endpoint: string, form: FormData) {
+    const url = new URL(endpoint);
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash)
+      throw new Error("Invalid feedback endpoint");
+    const generation = this.authContexts.generation;
+    await this.revalidateAccessTokenIfExpired(generation);
+    if (generation !== this.authContexts.generation || !this.isLoggedIn()) return 401;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: this.getAxiosConfig().headers,
+      body: form,
+      redirect: "error",
+      signal: AbortSignal.timeout(25000),
+    });
+    return response.status;
   }
 
   private static getAxiosConfig() {

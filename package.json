@@ -1,7 +1,8 @@
 {
   "name": "hydralauncher",
-  "version": "4.4.2",
-  "description": "Hydra",
+  "version": "5.0.0",
+  "description": "Melo Launcher | A better way to play.",
+  "productName": "Melo Launcher",
   "main": "./out/main/index.js",
   "author": "Los Broxas",
   "repository": {
@@ -29,7 +30,7 @@
     "build": "npm run typecheck && electron-vite build",
     "postinstall": "npm run build:native && electron-builder install-app-deps && node ./scripts/postinstall.cjs && npm run prepare:legendary",
     "build:unpack": "npm run build:native && npm run build && electron-builder --dir",
-    "build:win": "npm run build:native && electron-vite build && electron-builder --win",
+    "build:win": "npm run build:native && electron-vite build && electron-builder --win --x64 --publish never",
     "build:mac": "npm run build:native && electron-vite build && electron-builder --mac",
     "build:linux": "npm run build:native && electron-vite build && electron-builder --linux",
     "dev:big-picture": "vite dev src/big-picture",

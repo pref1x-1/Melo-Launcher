@@ -16,6 +16,8 @@ import {
   PlayIcon,
   VideoIcon,
   ShieldCheckIcon,
+  PaintbrushIcon,
+  InfoIcon,
 } from "@primer/octicons-react";
 import { Camera, Gamepad2, Wrench } from "lucide-react";
 import { SettingsContextGeneral } from "./settings-context-general";
@@ -29,8 +31,14 @@ import { SettingsContextCompatibility } from "./settings-context-compatibility";
 import { SettingsContextBigPicture } from "./settings-context-big-picture";
 import { SettingsContextEmulation } from "./emulation/settings-context-emulation";
 
+import {
+  MeloAppearanceSettings,
+  MeloSecuritySettings,
+  MeloAboutSettings,
+} from "./melo-settings";
+
 export default function Settings() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "melo"]);
 
   const { userDetails } = useUserDetails();
   const { isFeatureEnabled, Feature } = useFeature();
@@ -42,6 +50,11 @@ export default function Settings() {
         id: "general" as const,
         label: t("general"),
         icon: <GearIcon size={16} />,
+      },
+      {
+        id: "melo_appearance" as const,
+        label: t("appearance", { ns: "melo" }),
+        icon: <PaintbrushIcon size={16} />,
       },
       {
         id: "downloads" as const,
@@ -92,6 +105,16 @@ export default function Settings() {
           ]
         : []),
       {
+        id: "melo_security" as const,
+        label: t("security", { ns: "melo" }),
+        icon: <ShieldCheckIcon size={16} />,
+      },
+      {
+        id: "melo_about" as const,
+        label: t("about", { ns: "melo" }),
+        icon: <InfoIcon size={16} />,
+      },
+      {
         id: "big_picture" as const,
         label: t("big_picture"),
         icon: <VideoIcon size={16} />,
@@ -116,6 +139,12 @@ export default function Settings() {
           const selectedCategoryId = currentCategory.id;
 
           const renderCategory = () => {
+            if (selectedCategoryId === "melo_appearance")
+              return <MeloAppearanceSettings />;
+            if (selectedCategoryId === "melo_security")
+              return <MeloSecuritySettings />;
+            if (selectedCategoryId === "melo_about")
+              return <MeloAboutSettings />;
             if (selectedCategoryId === "general") {
               return <SettingsContextGeneral appearance={appearance} />;
             }
@@ -191,6 +220,11 @@ export default function Settings() {
                               ? "settings__sidebar-button--active"
                               : ""
                           }`}
+                          aria-current={
+                            currentCategory.id === category.id
+                              ? "page"
+                              : undefined
+                          }
                           onClick={() => setCurrentCategoryId(category.id)}
                         >
                           <span className="settings__sidebar-button-icon">
@@ -206,9 +240,10 @@ export default function Settings() {
                 </aside>
 
                 <div className="settings__panel">
-                  {selectedCategoryId !== "emulation" && (
-                    <h2>{currentCategory.label}</h2>
-                  )}
+                  {!selectedCategoryId.startsWith("melo_") &&
+                    selectedCategoryId !== "emulation" && (
+                      <h2>{currentCategory.label}</h2>
+                    )}
                   {renderCategory()}
                 </div>
               </div>

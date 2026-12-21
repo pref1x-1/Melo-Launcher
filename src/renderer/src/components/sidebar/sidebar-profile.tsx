@@ -411,6 +411,7 @@ export function SidebarProfile() {
       <button
         type="button"
         className={`sidebar-profile__button${dropdownOpen ? " sidebar-profile__button--active" : ""}`}
+        aria-expanded={userDetails ? dropdownOpen : undefined}
         onClick={handleProfileClick}
       >
         <div className="sidebar-profile__button-content">

@@ -116,16 +116,14 @@
 
   &__dropdown {
     position: absolute;
-    top: 100%;
-    left: calc(globals.$spacing-unit * 2);
-    right: calc(globals.$spacing-unit * 2);
-    background-color: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(20px);
-    border: 1px solid globals.$border-color;
-    border-radius: 6px;
-    padding: calc(globals.$spacing-unit / 2);
+    inset-block-start: calc(100% + 4px);
+    inset-inline: var(--melo-space-2);
+    background: var(--melo-surface);
+    border: 1px solid var(--melo-border);
+    border-radius: var(--melo-radius-panel);
+    padding: 5px;
     z-index: 100;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
     will-change: transform, opacity;
     transform: translateZ(0);
     backface-visibility: hidden;
@@ -142,29 +140,44 @@
     gap: calc(globals.$spacing-unit + globals.$spacing-unit / 2);
     width: 100%;
     padding: globals.$spacing-unit calc(globals.$spacing-unit * 1.5);
-    border-radius: 4px;
-    color: globals.$muted-color;
+    border-radius: var(--melo-radius-control);
+    color: var(--melo-text);
     cursor: pointer;
-    transition: background-color ease 0.1s;
+    transition:
+      background-color var(--melo-motion),
+      color var(--melo-motion);
     font-size: globals.$body-font-size;
 
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.15);
-      color: globals.$body-color;
+    > svg {
+      color: var(--melo-secondary);
+      flex-shrink: 0;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--melo-elevated);
+      > svg {
+        color: var(--melo-accent-text);
+      }
     }
 
     &--danger {
-      color: globals.$error-color;
-
-      &:hover {
-        background-color: rgba(225, 29, 72, 0.18);
-        color: globals.$error-color;
+      color: light-dark(#a82342, #ff93a5);
+      > svg {
+        color: inherit;
+      }
+      &:hover,
+      &:focus-visible {
+        background-color: color-mix(in srgb, currentColor 10%, transparent);
+        > svg {
+          color: inherit;
+        }
       }
     }
 
     span {
       flex: 1;
-      text-align: left;
+      text-align: start;
     }
   }
 

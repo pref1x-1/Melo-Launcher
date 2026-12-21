@@ -72,7 +72,7 @@ const hasMissingSeedFiles = async (download: Download): Promise<boolean> => {
   return currentSize < expectedSize;
 };
 
-export const loadState = async () => {
+export const loadState = async (onLocalReady?: () => void) => {
   await Lock.acquireLock();
   await clearLegacyAchievementPersistence();
   await migrateCloudSaveAutomaticSyncDefaults();
@@ -133,7 +133,7 @@ export const loadState = async () => {
   void reconcileRecompilationDiscs();
   void syncRetroAchievementsEmulatorCredentials();
 
-  await HydraApi.setupApi().then(async () => {
+  await HydraApi.setupApi(onLocalReady).then(async () => {
     void ScreenshotInputService.refreshFeatureFlag();
     try {
       await initializeEpicIntegration();

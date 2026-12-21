@@ -1,0 +1,74 @@
+:root {
+  color-scheme: dark;
+  --melo-background: #11121a;
+  --melo-surface: #191a24;
+  --melo-elevated: #232431;
+  --melo-text: #f6f5f9;
+  --melo-secondary: #9695a5;
+  --melo-border: #30313d;
+  --melo-accent: #a594ff;
+  --melo-accent-text: var(--melo-accent);
+  --melo-on-accent: #151122;
+  --melo-font: "Noto Sans", "Segoe UI", sans-serif;
+  --melo-space-1: 8px;
+  --melo-space-2: 16px;
+  --melo-space-3: 24px;
+  --melo-space-5: 40px;
+  --melo-gutter: clamp(16px, 3cqi, 32px);
+  --melo-radius-control: 6px;
+  --melo-radius-panel: 12px;
+  --melo-motion: 160ms ease-out;
+}
+
+@mixin light {
+  color-scheme: light;
+  --melo-background: #f3f2f8;
+  --melo-surface: #fdfcff;
+  --melo-elevated: #eae8f2;
+  --melo-text: #1b1928;
+  --melo-secondary: #56536a;
+  --melo-border: #cbc7da;
+  --melo-accent: #b6a9f2;
+  --melo-accent-text: #5033a0;
+}
+
+:root[data-melo-theme="light"] {
+  @include light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-melo-theme="system"] {
+    @include light;
+  }
+}
+
+:root[data-melo-accent="jade"] {
+  --melo-accent: #82ccb1;
+  --melo-accent-text: light-dark(#16604a, #82ccb1);
+}
+
+:root[data-melo-accent="amber"] {
+  --melo-accent: #e9b779;
+  --melo-accent-text: light-dark(#764a0e, #e9b779);
+}
+
+::selection {
+  color: var(--melo-on-accent);
+  background: var(--melo-accent);
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--melo-accent-text);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
